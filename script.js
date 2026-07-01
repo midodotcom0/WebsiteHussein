@@ -27,8 +27,11 @@ const filterButtons = document.querySelectorAll(".filters button");
 const railLinks = document.querySelectorAll(".icon-rail a");
 const sections = [...document.querySelectorAll("main section[id]")];
 const mediaCarousel = document.querySelector(".media-carousel");
-const mediaSlides = [...document.querySelectorAll(".media-slide")];
+let mediaSlides = [...document.querySelectorAll(".media-slide")];
 const telegramPostsEl = document.querySelector(".telegram-posts");
+const themeToggle = document.querySelector(".theme-toggle");
+const videoModal = document.querySelector(".video-modal");
+const videoModalFrame = document.querySelector(".video-modal iframe");
 
 function renderSeries(filter = "all") {
   const visible = filter === "all" ? series : series.filter((item) => item[2].split(" ").includes(filter));
@@ -49,16 +52,20 @@ function renderSeries(filter = "all") {
 
 renderSeries();
 
-document.querySelectorAll(".media-slide img[data-fallback]").forEach((img) => {
-  img.addEventListener("error", () => {
-    if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
+function attachThumbnailFallbacks(scope = document) {
+  scope.querySelectorAll(".media-slide img[data-fallback]").forEach((img) => {
+    img.addEventListener("error", () => {
+      if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback;
+    });
+    img.addEventListener("load", () => {
+      if (img.naturalWidth && img.naturalWidth < 400 && img.src !== img.dataset.fallback) {
+        img.src = img.dataset.fallback;
+      }
+    });
   });
-  img.addEventListener("load", () => {
-    if (img.naturalWidth && img.naturalWidth < 400 && img.src !== img.dataset.fallback) {
-      img.src = img.dataset.fallback;
-    }
-  });
-});
+}
+
+attachThumbnailFallbacks();
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -178,13 +185,113 @@ function scrollMedia(direction) {
   if (!mediaCarousel || !mediaSlides.length) return;
   const currentIndex = Math.max(0, mediaSlides.findIndex((slide) => slide.classList.contains("active")));
   const nextIndex = Math.min(mediaSlides.length - 1, Math.max(0, currentIndex + direction));
-  mediaSlides[nextIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  centerMediaSlide(nextIndex, "smooth");
+}
+
+function centerMediaSlide(index = 0, behavior = "auto") {
+  if (!mediaCarousel || !mediaSlides[index]) return;
+  const slide = mediaSlides[index];
+  const left = slide.offsetLeft - (mediaCarousel.clientWidth - slide.offsetWidth) / 2;
+  mediaCarousel.scrollTo({ left, behavior });
 }
 
 mediaCarousel?.addEventListener("scroll", () => requestAnimationFrame(updateMediaCenter), { passive: true });
+mediaCarousel?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-open-video]");
+  if (button) openVideo(button.dataset.openVideo);
+});
 document.querySelector(".media-nav.prev")?.addEventListener("click", () => scrollMedia(-1));
 document.querySelector(".media-nav.next")?.addEventListener("click", () => scrollMedia(1));
 updateMediaCenter();
+
+function bindVideoButtons(scope = document) {
+  scope.querySelectorAll("[data-open-video]").forEach((button) => {
+    button.addEventListener("click", () => openVideo(button.dataset.openVideo));
+  });
+}
+
+function openVideo(videoId) {
+  if (!videoId || !videoModal || !videoModalFrame) return;
+  videoModalFrame.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+  videoModal.hidden = false;
+  document.body.classList.add("modal-open");
+}
+
+function closeVideo() {
+  if (!videoModal || !videoModalFrame) return;
+  videoModal.hidden = true;
+  videoModalFrame.src = "";
+  document.body.classList.remove("modal-open");
+}
+
+document.querySelectorAll("[data-close-video]").forEach((item) => item.addEventListener("click", closeVideo));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeVideo();
+});
+
+async function loadYoutubeVideos() {
+  if (!mediaCarousel) return;
+  try {
+    const response = await fetch("data/youtube-videos.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("YouTube JSON unavailable");
+    const data = await response.json();
+    const videos = Array.isArray(data.videos) ? data.videos : [];
+    if (!videos.length) throw new Error("No videos");
+
+    mediaCarousel.innerHTML = videos.slice(0, 10).map((video, index) => `
+      <article class="media-slide ${index === 0 ? "active" : ""}" data-video="${video.id}">
+        <div class="media-thumb">
+          <img src="${video.thumbnail}" data-fallback="${video.fallbackThumbnail}" alt="${escapeHtml(video.title)}" loading="lazy" />
+          <span class="media-play-dot">▶</span>
+        </div>
+        <div class="media-body">
+          <span>${formatVideoDate(video.published)}</span>
+          <h3>${escapeHtml(video.title)}</h3>
+          <div class="media-actions">
+            <button type="button" data-open-video="${video.id}">مشاهدة هنا</button>
+            <a href="${video.link}" target="_blank" rel="noopener">يوتيوب</a>
+          </div>
+        </div>
+      </article>
+    `).join("");
+    mediaSlides = [...document.querySelectorAll(".media-slide")];
+    attachThumbnailFallbacks(mediaCarousel);
+    requestAnimationFrame(() => {
+      centerMediaSlide(0);
+      updateMediaCenter();
+    });
+  } catch {
+    mediaCarousel.innerHTML = `
+      <article class="media-loading">
+        تعذر تحميل أحدث المقاطع الآن. افتح القناة الرسمية من الرابط بالأسفل.
+      </article>
+    `;
+    mediaSlides = [];
+  }
+}
+
+function formatVideoDate(value) {
+  if (!value) return "من القناة الرسمية";
+  try {
+    return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value));
+  } catch {
+    return "من القناة الرسمية";
+  }
+}
+
+loadYoutubeVideos();
+
+const savedTheme = localStorage.getItem("site-theme");
+if (savedTheme === "light") {
+  document.body.classList.add("theme-light");
+  if (themeToggle) themeToggle.textContent = "☀";
+}
+
+themeToggle?.addEventListener("click", () => {
+  const isLight = document.body.classList.toggle("theme-light");
+  localStorage.setItem("site-theme", isLight ? "light" : "dark");
+  themeToggle.textContent = isLight ? "☀" : "☾";
+});
 
 async function loadTelegramPosts() {
   if (!telegramPostsEl) return;

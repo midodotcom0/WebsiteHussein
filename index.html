@@ -32,7 +32,10 @@
         <a href="#telegram">تيليجرام</a>
         <a href="#follow">تابع</a>
       </div>
-      <a class="nav-cta magnetic" href="#start">ابدأ من هنا</a>
+      <div class="nav-actions">
+        <button class="theme-toggle magnetic" type="button" aria-label="تبديل الوضع">☾</button>
+        <a class="nav-cta magnetic" href="#start">ابدأ من هنا</a>
+      </div>
     </nav>
 
     <aside class="icon-rail" aria-label="تنقل سريع">
@@ -77,10 +80,15 @@
           <div class="floating-tag tag-d">بناء طالب العلم</div>
           <div class="floating-tag tag-e">بيت أبناء الإسلام</div>
           <article class="identity-card tilt-card">
-            <img src="assets/manuscript-hero.png" alt="مشهد تجريدي لمخطوط وكتاب مضيء" />
+            <div class="identity-texture" aria-hidden="true"></div>
+            <div class="identity-avatar">
+              <img src="https://yt3.googleusercontent.com/fxBtGm4wsdjd9gMKRdj7UIQcJ2g4w8LHfa1-HxuwR4DkIX_Z4Bzt1OuLpNTokPMDs6yUy5eIGA=s160-c-k-c0x00ffffff-no-rj" alt="صورة قناة حسين عبد الرازق على يوتيوب" referrerpolicy="no-referrer" />
+            </div>
+            <h2>علم وعمل</h2>
+            <p>طريق الاستقامة واليقين</p>
             <div class="card-caption">
               <span>علم يورث العمل</span>
-              <strong>قرآن · سنة · آثار · تربية</strong>
+              <strong>Scholar Identity Hub · 2026</strong>
             </div>
           </article>
         </div>
@@ -126,26 +134,7 @@
         <div class="media-stage reveal scroll-fx fx-zoom">
           <button class="media-nav prev" type="button" aria-label="السابق">‹</button>
           <div class="media-carousel" aria-label="مرئيات يوتيوب مختارة">
-            <article class="media-slide active" data-video="34rMJ6NPL5M">
-              <img src="https://i.ytimg.com/vi/34rMJ6NPL5M/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/34rMJ6NPL5M/hqdefault.jpg" alt="" loading="lazy" />
-              <div><span>قرآن وتدبر</span><h3>أفمن وعدناه وعدا حسنا فهو لاقيه</h3><a href="https://www.youtube.com/watch?v=34rMJ6NPL5M" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>
-            </article>
-            <article class="media-slide" data-video="4Qiu317vl7s">
-              <img src="https://i.ytimg.com/vi/4Qiu317vl7s/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/4Qiu317vl7s/hqdefault.jpg" alt="" loading="lazy" />
-              <div><span>تراث وفقه</span><h3>قراءة وتعليق على أعلام الموقعين</h3><a href="https://www.youtube.com/watch?v=4Qiu317vl7s" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>
-            </article>
-            <article class="media-slide" data-video="5Ci-0uqm2Zc">
-              <img src="https://i.ytimg.com/vi/5Ci-0uqm2Zc/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/5Ci-0uqm2Zc/hqdefault.jpg" alt="" loading="lazy" />
-              <div><span>حديث وعلل</span><h3>التعليق على شرح علل الترمذي لابن رجب</h3><a href="https://www.youtube.com/watch?v=5Ci-0uqm2Zc" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>
-            </article>
-            <article class="media-slide" data-video="8AoSIoHYtoE">
-              <img src="https://i.ytimg.com/vi/8AoSIoHYtoE/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/8AoSIoHYtoE/hqdefault.jpg" alt="" loading="lazy" />
-              <div><span>تربية وإصلاح</span><h3>مجالس سورة الأعراف | تأهيل المصلحات</h3><a href="https://www.youtube.com/watch?v=8AoSIoHYtoE" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>
-            </article>
-            <article class="media-slide" data-video="A4YpUHpxJjc">
-              <img src="https://i.ytimg.com/vi/A4YpUHpxJjc/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/A4YpUHpxJjc/hqdefault.jpg" alt="" loading="lazy" />
-              <div><span>فوائد الأئمة</span><h3>قول الشافعي رحمه الله في السلامة من الناس</h3><a href="https://www.youtube.com/watch?v=A4YpUHpxJjc" target="_blank" rel="noopener">مشاهدة على يوتيوب</a></div>
-            </article>
+            <article class="media-loading">جاري تحميل أحدث المقاطع...</article>
           </div>
           <button class="media-nav next" type="button" aria-label="التالي">›</button>
         </div>
@@ -343,6 +332,14 @@
         </div>
       </section>
     </main>
+
+    <div class="video-modal" hidden>
+      <div class="video-modal__backdrop" data-close-video></div>
+      <div class="video-modal__panel" role="dialog" aria-modal="true" aria-label="مشاهدة الفيديو">
+        <button class="video-modal__close" type="button" data-close-video aria-label="إغلاق">×</button>
+        <iframe title="مشاهدة الفيديو داخل الموقع" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+    </div>
 
     <script src="script.js"></script>
   </body>

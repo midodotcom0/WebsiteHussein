@@ -14,6 +14,18 @@
   --max: 1180px;
 }
 
+body.theme-light {
+  --black: #f6f1e8;
+  --charcoal: #fffaf1;
+  --panel: rgba(255, 250, 241, 0.78);
+  --panel-strong: rgba(255, 252, 247, 0.9);
+  --line: rgba(43, 32, 24, 0.14);
+  --line-hot: rgba(193, 70, 36, 0.28);
+  --text: #1c1713;
+  --muted: #6f655d;
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -36,6 +48,20 @@ body {
     var(--black);
   background-size: 54px 54px, 54px 54px, auto, auto, auto;
   font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+body.theme-light {
+  background:
+    linear-gradient(rgba(3, 3, 3, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(3, 3, 3, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 16% 8%, rgba(255, 91, 46, 0.13), transparent 34rem),
+    radial-gradient(circle at 82% 28%, rgba(200, 164, 93, 0.13), transparent 28rem),
+    var(--black);
+  background-size: 54px 54px, 54px 54px, auto, auto, auto;
 }
 
 a {
@@ -143,6 +169,25 @@ button {
   transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
 }
 
+.nav-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  background: rgba(239, 231, 214, 0.045);
+  cursor: pointer;
+}
+
 .nav-cta:hover,
 .btn:hover {
   border-color: rgba(255, 91, 46, 0.75);
@@ -222,6 +267,11 @@ button {
   padding: 140px max(22px, calc((100vw - var(--max)) / 2)) 56px;
   isolation: isolate;
   overflow: hidden;
+}
+
+.hero-copy,
+.identity-wrap {
+  will-change: transform, opacity;
 }
 
 .hero-wave {
@@ -351,6 +401,10 @@ h2 {
   box-shadow: 0 34px 110px rgba(0, 0, 0, 0.72), 0 0 100px rgba(193, 70, 36, 0.18);
   transform-style: preserve-3d;
   transition: transform 0.18s ease, box-shadow 0.3s ease;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  padding: 38px;
 }
 
 .identity-card::before {
@@ -363,12 +417,52 @@ h2 {
   pointer-events: none;
 }
 
-.identity-card img {
+.identity-texture {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 52% 34%, rgba(255, 91, 46, 0.18), transparent 11rem),
+    radial-gradient(circle at 52% 34%, rgba(200, 164, 93, 0.12), transparent 15rem),
+    url("assets/manuscript-hero.png") center / cover;
+  opacity: 0.34;
+  filter: saturate(0.82) contrast(1.1);
+}
+
+.identity-avatar {
+  position: relative;
+  z-index: 3;
+  width: min(260px, 58vw);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 4px solid rgba(255, 91, 46, 0.3);
+  border-radius: 50%;
+  box-shadow: 0 0 70px rgba(193, 70, 36, 0.42), 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.identity-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.92) contrast(1.08);
-  transform: scale(1.04);
+}
+
+.identity-card h2,
+.identity-card p {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+}
+
+.identity-card h2 {
+  margin-top: 28px;
+  font-family: "Noto Kufi Arabic", sans-serif;
+  font-size: 1.7rem;
+}
+
+.identity-card p {
+  margin-top: 8px;
+  color: var(--gold);
+  font-family: "Amiri", serif;
+  font-size: 1.15rem;
 }
 
 .card-caption {
@@ -508,6 +602,7 @@ h2 {
   overflow: hidden;
   margin-inline: calc(max(22px, (100vw - var(--max)) / 2) * -1);
   padding: 20px 0 32px;
+  --media-card-width: min(520px, 34vw);
 }
 
 .media-carousel {
@@ -516,9 +611,9 @@ h2 {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: calc((100vw - min(860px, 68vw)) / 2);
+  scroll-padding-inline: calc((100vw - var(--media-card-width)) / 2);
   scrollbar-width: none;
-  padding: 34px calc((100vw - min(860px, 68vw)) / 2);
+  padding: 34px calc((100vw - var(--media-card-width)) / 2);
   direction: ltr;
 }
 
@@ -529,8 +624,8 @@ h2 {
 .media-slide {
   position: relative;
   overflow: hidden;
-  flex: 0 0 min(860px, 68vw);
-  height: clamp(470px, 50vw, 660px);
+  flex: 0 0 var(--media-card-width);
+  min-height: 520px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: rgba(10, 10, 10, 0.78);
@@ -540,6 +635,20 @@ h2 {
   filter: brightness(var(--media-bright, 0.62)) saturate(0.85);
   transition: transform 0.45s ease, opacity 0.45s ease, filter 0.45s ease, border-color 0.45s ease;
   direction: rtl;
+  display: grid;
+  grid-template-rows: 260px 1fr;
+  padding: 14px;
+}
+
+.media-loading {
+  flex: 0 0 min(860px, 68vw);
+  height: 340px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--muted);
+  background: rgba(10, 10, 10, 0.74);
 }
 
 .media-slide.active {
@@ -553,9 +662,11 @@ h2 {
 .media-slide img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  filter: contrast(1.04) brightness(0.78) saturate(1.05);
-  transform: scale(1.04);
+  object-fit: contain;
+  filter: contrast(1.04) brightness(0.92) saturate(1.05);
+  transform: none;
+  border-radius: 12px;
+  background: #050505;
 }
 
 .media-slide.active img {
@@ -563,10 +674,21 @@ h2 {
 }
 
 .media-slide::after {
-  content: "▶";
+  content: none;
+}
+
+.media-thumb {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(239, 231, 214, 0.08);
+  border-radius: 14px;
+  background: #050505;
+}
+
+.media-play-dot {
   position: absolute;
-  top: 22px;
-  left: 22px;
+  left: 16px;
+  bottom: 16px;
   display: grid;
   place-items: center;
   width: 56px;
@@ -578,21 +700,17 @@ h2 {
   z-index: 3;
 }
 
-.media-slide div {
-  position: absolute;
-  right: 24px;
-  left: 24px;
-  bottom: 24px;
+.media-body {
+  position: relative;
   z-index: 2;
-  max-width: 620px;
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+  padding: 22px 10px 6px;
 }
 
-.media-slide div::before {
-  content: "";
-  position: absolute;
-  inset: -90px -24px -24px;
-  z-index: -1;
-  background: linear-gradient(0deg, rgba(3, 3, 3, 0.92), transparent);
+.media-body::before {
+  content: none;
 }
 
 .media-slide span,
@@ -605,16 +723,33 @@ h2 {
   margin: 10px 0 18px;
   color: var(--text);
   font-family: "Noto Kufi Arabic", sans-serif;
-  font-size: clamp(1.7rem, 3vw, 3.2rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.55rem);
   line-height: 1.35;
 }
 
-.media-slide a {
+.media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.media-slide a,
+.media-slide button {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 14px;
   border: 1px solid rgba(239, 231, 214, 0.14);
   border-radius: 999px;
   background: rgba(3, 3, 3, 0.56);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+
+.media-slide button {
+  border-color: rgba(255, 91, 46, 0.35);
+  background: rgba(255, 91, 46, 0.14);
 }
 
 .media-nav {
@@ -698,6 +833,58 @@ h2 {
 .telegram-post span {
   color: var(--gold);
   font-size: 0.82rem;
+}
+
+.video-modal[hidden] {
+  display: none;
+}
+
+.video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+
+.video-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+.video-modal__panel {
+  position: relative;
+  z-index: 1;
+  width: min(980px, 94vw);
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(239, 231, 214, 0.16);
+  border-radius: 18px;
+  background: #030303;
+  box-shadow: 0 34px 120px rgba(0, 0, 0, 0.64);
+}
+
+.video-modal__panel iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 18px;
+}
+
+.video-modal__close {
+  position: absolute;
+  top: -18px;
+  left: -18px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--charcoal);
+  cursor: pointer;
 }
 
 .media-embed div,
@@ -1286,11 +1473,13 @@ h2 {
   .media-stage {
     margin-inline: -18px;
     padding-inline: 18px;
+    --media-card-width: 84vw;
   }
 
   .media-slide {
     flex-basis: 84vw;
-    height: 430px;
+    min-height: 470px;
+    grid-template-rows: 210px 1fr;
     transform: scale(0.9);
   }
 
@@ -1309,6 +1498,19 @@ h2 {
 
   .telegram-posts {
     grid-template-columns: 1fr;
+  }
+
+  .video-modal {
+    padding: 14px;
+  }
+
+  .video-modal__panel {
+    width: 96vw;
+  }
+
+  .video-modal__close {
+    top: -48px;
+    left: 0;
   }
 
   .path-node {
